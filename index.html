@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Пазл с котёнком</title>
+<meta name="claude:search" content="Маленький пазл с нарисованным котёнком: меняйте кусочки местами, и после сборки появится романтическое признание с сердечками.">
+<style>
+:root{--bg:#ffe8ee;--ink:#7a2747}
+@media (prefers-color-scheme:dark){:root{--bg:#2a1320;--ink:#ffd3df;color-scheme:dark}}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:Georgia,serif;text-align:center;overflow-x:hidden}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:18px;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+h1{margin:0;font-size:1.5rem}
+#p{width:min(90vw,60vh);aspect-ratio:1;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;transition:gap .9s,transform .9s}
+#p button{border:0;padding:0;border-radius:8px;background-size:300% 300%;transition:border-radius .9s,transform .15s;cursor:pointer}
+#p button.s{transform:scale(.9);outline:4px solid #ff4d7d}
+#p.done{gap:0;transform:scale(1.03);filter:drop-shadow(0 0 22px #ff7da0)}
+#p.done button{border-radius:0}
+.t{margin:0;padding:0 16px;font-size:1.6rem;font-style:italic;opacity:0;transform:translateY(20px);transition:opacity 1.6s,transform 1.6s;min-height:2em}
+.t.on{opacity:1;transform:none}
+.h{position:fixed;bottom:-40px;pointer-events:none;animation:up linear forwards}
+@keyframes up{to{transform:translateY(-115vh) rotate(30deg);opacity:0}}
+</style></head><body>
+<h1 id="hi">Собери котёнка 🐾</h1>
+<div id="p"></div>
+<p class="t" id="a">Этот котёнок это ты</p>
+<p class="t" id="b">я безумно сильно люблю тебя 🥺❤️</p>
+<script>
+const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffc2d4"/><stop offset="1" stop-color="#c9b6ff"/></linearGradient></defs>
+<rect width="600" height="600" fill="url(#g)"/>
+<g fill="#fff" opacity=".8" font-size="46"><text x="50" y="90">♥</text><text x="500" y="130">♥</text><text x="70" y="450">✿</text><text x="510" y="420">✿</text></g>
+<path d="M420 520q130-10 90-160" stroke="#f2a65a" stroke-width="44" fill="none" stroke-linecap="round"/>
+<ellipse cx="300" cy="470" rx="150" ry="120" fill="#f7b36b"/><ellipse cx="300" cy="500" rx="80" ry="85" fill="#fff1de"/>
+<path d="M140 230L150 55L270 145Z M460 230L450 55L330 145Z" fill="#f7b36b" stroke="#f7b36b" stroke-width="24" stroke-linejoin="round"/>
+<path d="M165 175L172 92L235 140Z M435 175L428 92L365 140Z" fill="#ff9fb4"/>
+<ellipse cx="300" cy="260" rx="180" ry="150" fill="#f7b36b"/>
+<path d="M270 118l8 55M300 112v66M330 118l-8 55" stroke="#d9853f" stroke-width="14" stroke-linecap="round"/>
+<ellipse cx="300" cy="325" rx="90" ry="62" fill="#fff1de"/>
+<g fill="#33202a"><ellipse cx="228" cy="255" rx="36" ry="43"/><ellipse cx="372" cy="255" rx="36" ry="43"/></g>
+<g fill="#fff"><circle cx="241" cy="240" r="14"/><circle cx="385" cy="240" r="14"/><circle cx="217" cy="272" r="6"/><circle cx="361" cy="272" r="6"/></g>
+<g fill="#ff8fa8" opacity=".6"><ellipse cx="180" cy="315" rx="30" ry="17"/><ellipse cx="420" cy="315" rx="30" ry="17"/></g>
+<path d="M286 297h28l-14 17Z" fill="#e85d7f"/><path d="M300 314q-4 24-30 18M300 314q4 24 30 18" stroke="#7a3b45" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M190 330L95 318M192 348L100 368M410 330L505 318M408 348L500 368" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+<g fill="#fff1de"><ellipse cx="240" cy="560" rx="45" ry="30"/><ellipse cx="360" cy="560" rx="45" ry="30"/></g></svg>`;
+const url='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
+const p=document.getElementById('p');
+let order=[4,7,0,8,2,6,3,1,5],sel=null,done=false;
+function draw(){p.textContent='';order.forEach((n,i)=>{const b=document.createElement('button');b.setAttribute('aria-label','Кусочек '+(i+1));
+ b.style.backgroundImage=url;b.style.backgroundPosition=(n%3)*50+'% '+Math.floor(n/3)*50+'%';if(i===sel)b.className='s';b.onclick=()=>tap(i);p.append(b)})}
+function tap(i){
+ if(done)return;
+ if(sel===null)sel=i;else{[order[sel],order[i]]=[order[i],order[sel]];sel=null}
+ draw();
+ if(order.every((n,k)=>n===k))win();
+}
+function win(){
+ done=true;p.classList.add('done');document.getElementById('hi').textContent='Мяу! ✨';
+ setTimeout(()=>document.getElementById('a').classList.add('on'),1200);
+ setTimeout(()=>{document.getElementById('b').classList.add('on');setInterval(heart,250)},3800);
+}
+function heart(){const h=document.createElement('div');h.className='h';h.textContent=['❤️','💕','💗'][Math.random()*3|0];
+ h.style.left=Math.random()*95+'vw';h.style.fontSize=16+Math.random()*24+'px';h.style.animationDuration=4+Math.random()*3+'s';
+ document.body.append(h);setTimeout(()=>h.remove(),7000)}
+draw();
+</script></body></html>
