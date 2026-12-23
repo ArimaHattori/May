@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Наше звёздное небо</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0f2e;color:#fff4f8;font-family:Georgia,serif;text-align:center}
+canvas{position:fixed;inset:0;touch-action:none}
+#t,#b{position:fixed;left:0;right:0;padding:0 20px;pointer-events:none;text-shadow:0 2px 8px #000}
+#t{top:calc(24px + env(safe-area-inset-top));font-size:1.5rem}
+#b{bottom:calc(90px + env(safe-area-inset-bottom));font-size:1.25rem;font-style:italic}
+button{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));font:1rem Georgia,serif;padding:12px 28px;border:0;border-radius:30px;background:#ff5c8a;color:#fff}
+</style></head><body>
+<canvas id="c"></canvas><div id="t"></div><div id="b"></div><button id="n" hidden>Дальше ✨</button>
+<script>
+const LEVELS=[
+ {title:'Поездка в Сабурово',text:'Дорога, мы вдвоём, и мне больше ничего не нужно 🌿',
+  p:[[-1,.9],[-1,-.1],[0,-1],[1,-.1],[1,.9],[-1,.9]]},
+ {title:'Твой день рождения',text:'Самый важный праздник: в этот день появилась ты 🎂',
+  p:[[0,-.4],[-.6,-1],[-.9,-.4],[0,-.4],[.9,-.4],[.6,-1],[0,-.4],[0,1],[-.9,1],[-.9,-.4]]},
+ {title:'Наши первые выходные в Москве',text:'Огромный город, а я смотрел только на тебя 🌃',
+  p:[[-.9,1],[-.9,0],[-.4,0],[-.4,-.5],[0,-1.2],[.4,-.5],[.4,0],[.9,0],[.9,1]]},
+ {title:'И самое главное',text:'Я очень сильно люблю тебя ❤️',
+  p:Array.from({length:13},(_,i)=>{const a=i/12*Math.PI*2;return[Math.sin(a)**3,-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/15]})}];
+const c=document.getElementById('c'),g=c.getContext('2d'),T=document.getElementById('t'),B=document.getElementById('b'),N=document.getElementById('n');
+let W,H,level=0,done=0,sparks=[];
+function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;c.style.width=W+'px';c.style.height=H+'px';g.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',size);size();
+const bg=Array.from({length:140},()=>[Math.random(),Math.random(),Math.random()*1.6+.3]);
+const snow=Array.from({length:70},()=>[Math.random(),Math.random(),Math.random()*2+1]);
+const pts=()=>{const r=Math.min(W*.36,H*.22);return LEVELS[level].p.map(p=>[W/2+p[0]*r,H*.46+p[1]*r])};
+const total=()=>LEVELS[level].p.length;
+function show(){T.textContent='Созвездие '+(level+1)+' из '+LEVELS.length;B.textContent='Веди пальцем по звёздам по порядку';done=0;N.hidden=true}
+function touch(e){
+ if(done>=total())return;
+ const p=pts()[done];if(Math.hypot(e.clientX-p[0],e.clientY-p[1])>30)return;
+ done++;burst(p[0],p[1],8);
+ if(done===total()){const L=LEVELS[level];T.textContent=L.title;B.textContent=L.text;
+  if(level<LEVELS.length-1)N.hidden=false;else{N.textContent='Ещё раз 💫';N.hidden=false}}
+}
+c.onpointerdown=c.onpointermove=touch;
+N.onclick=()=>{if(level===LEVELS.length-1){level=0;N.textContent='Дальше ✨';sparks=[]}else level++;show()};
+function burst(x,y,n){const col=['#ffd97a','#ff7da0','#9fe4ff','#c9b6ff'][Math.random()*4|0];
+ for(let i=0;i<n;i++){const a=Math.random()*6.28,v=Math.random()*3+1;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,col})}}
+function dot(x,y,r,col){g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+function frame(t){
+ g.clearRect(0,0,W,H);
+ for(const[x,y,r]of bg){g.globalAlpha=.4+.5*Math.abs(Math.sin(t/900+x*20));dot(x*W,y*H,r,'#fff')}
+ g.globalAlpha=.7;for(const s of snow){s[1]=(s[1]+s[2]*.0006)%1;dot(s[0]*W+Math.sin(t/1000+s[1]*9)*12,s[1]*H,s[2],'#fff')}
+ g.globalAlpha=1;
+ const P=pts(),full=done===total();
+ g.strokeStyle=full?'#ff7da0':'#ffd97a';g.lineWidth=full?4:2;g.shadowColor=g.strokeStyle;g.shadowBlur=14;
+ g.beginPath();P.slice(0,done).forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
+ P.forEach((p,i)=>dot(p[0],p[1],i===done?9+Math.sin(t/150)*3:5,i<done?'#ffd97a':i===done?'#fff':'#8d93c9'));
+ g.shadowBlur=0;
+ if(!full&&done<total()){g.fillStyle='#fff';g.font='13px Georgia';g.fillText(done+1,P[done][0]+12,P[done][1]-10)}
+ if(full&&level===LEVELS.length-1&&Math.random()<.05)burst(Math.random()*W,Math.random()*H*.4+H*.08,40);
+ sparks=sparks.filter(s=>s.l>0);
+ for(const s of sparks){s.x+=s.vx;s.y+=s.vy;s.vy+=.04;s.l-=.016;g.globalAlpha=Math.max(0,s.l);dot(s.x,s.y,2.5,s.col)}
+ g.globalAlpha=1;requestAnimationFrame(frame)
+}
+show();requestAnimationFrame(frame);
+</script></body></html>
