@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Свиньи и макака</title>
+<style>
+body{margin:0;height:100vh;overflow:hidden;background:linear-gradient(#8fd3ff,#7ac65a);font-family:system-ui,sans-serif;text-align:center;touch-action:manipulation;user-select:none;-webkit-user-select:none;color:#1d2b14}
+#t{position:fixed;top:14px;left:0;right:0;font-weight:700;font-size:1.3rem;padding:0 16px}
+.e{position:fixed;border:0;background:none;padding:0;line-height:1;cursor:pointer}
+.say{position:fixed;background:#fff;border-radius:16px;padding:8px 12px;font-weight:700;width:170px;pointer-events:none;z-index:3}
+#m{left:50%;top:52%;transform:translate(-50%,-50%);font-size:min(60vw,45vh);transition:transform .1s}
+#m.hit{transform:translate(-50%,-50%) scale(.85) rotate(8deg)}
+#end{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#111;color:#fff;font-size:1.9rem;font-weight:800;padding:24px}
+#end button{font:600 1rem system-ui;padding:12px 26px;border:0;border-radius:24px}
+</style></head><body>
+<div id="t">Кликай по свиньям! 0/10</div>
+<div id="end"><div>Бой с тенью или игра с самим собой</div><button onclick="location.reload()">Ещё раз</button></div>
+<script>
+const t=document.getElementById('t');let n=0,hp=25,ac;
+function sound(f){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(f/2,ac.currentTime+.2);g.gain.setValueAtTime(.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.25);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.25)}catch(e){}}
+function shout(x,y){const d=document.createElement('div');d.className='say';d.textContent='Лада, привет! Я Женя';
+ d.style.left=Math.max(5,Math.min(innerWidth-200,x-90))+'px';d.style.top=Math.max(50,y-90)+'px';document.body.append(d);setTimeout(()=>d.remove(),1300);
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(d.textContent);u.lang='ru-RU';u.pitch=1.6;speechSynthesis.speak(u)}catch(e){}}
+function pig(){const b=document.createElement('button');b.className='e';b.textContent='🐷';b.style.fontSize='90px';
+ const move=()=>{b.style.left=Math.random()*(innerWidth-100)+'px';b.style.top=80+Math.random()*(innerHeight-200)+'px'};move();
+ const i=setInterval(move,1100);
+ b.onpointerdown=e=>{clearInterval(i);b.remove();sound(320);shout(e.clientX,e.clientY);t.textContent='Кликай по свиньям! '+(++n)+'/10';
+  if(n<10)pig();else setTimeout(monkey,1400)};
+ document.body.append(b)}
+function monkey(){t.textContent='ОГРОМНАЯ МАКАКА! Затыкай её!';
+ const m=document.createElement('button');m.className='e';m.id='m';m.textContent='🐒';document.body.append(m);
+ m.onpointerdown=()=>{hp--;sound(700);m.classList.add('hit');setTimeout(()=>m.classList.remove('hit'),90);t.textContent='Затыкай! Осталось: '+hp;
+  if(hp<=0){m.remove();document.getElementById('end').style.display='flex'}}}
+pig();
+</script></body></html>
