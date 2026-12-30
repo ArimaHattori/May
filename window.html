@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Запотевшее окно</title>
+<style>
+body{margin:0;height:100vh;overflow:hidden;background:radial-gradient(circle at 30% 20%,#ffb45a55,transparent 40%),radial-gradient(circle at 80% 75%,#ff5c8a55,transparent 45%),#161a3a;color:#fff4f8;font-family:Georgia,serif;display:flex;align-items:center;justify-content:center;text-align:center}
+#t{font-size:1.8rem;line-height:1.5;padding:30px;text-shadow:0 2px 12px #000}
+canvas{position:fixed;inset:0;touch-action:none;transition:opacity .8s}
+#h{position:fixed;left:0;right:0;bottom:28px;pointer-events:none;color:#23305a;font-size:1.05rem;z-index:2}
+</style></head><body>
+<div id="t"></div><canvas id="c"></canvas><div id="h">Протри окно пальцем 👆</div>
+<script>
+const L=['Мне очень жаль 🥺','Прости, что тебе было грустно из-за меня.','Я не хочу, чтобы между нами было холодно.','Мне так не хватает твоей улыбки.','Я очень тебя люблю ❤️','Ты простишь меня?... Дай ответ в личку'];
+const c=document.getElementById('c'),g=c.getContext('2d'),t=document.getElementById('t'),h=document.getElementById('h');
+let i=0,down=false,last,busy=false;
+function fog(){c.width=innerWidth;c.height=innerHeight;g.globalCompositeOperation='source-over';g.fillStyle='#c3cde6';g.fillRect(0,0,c.width,c.height);
+ for(let k=0;k<700;k++){g.fillStyle='rgba(255,255,255,'+Math.random()*.4+')';g.beginPath();g.arc(Math.random()*c.width,Math.random()*c.height,Math.random()*3,0,7);g.fill()}
+ g.globalCompositeOperation='destination-out';g.lineWidth=64;g.lineCap='round';t.textContent=L[i];c.style.opacity=1;busy=false}
+function wipe(e){if(!down||busy)return;g.beginPath();g.moveTo(...last);last=[e.clientX,e.clientY];g.lineTo(...last);g.stroke()}
+function check(){down=false;if(busy)return;
+ let clear=0,all=0;const d=g.getImageData(c.width*.1,c.height*.3,c.width*.8,c.height*.4).data;
+ for(let k=3;k<d.length;k+=64){all++;if(d[k]<100)clear++}
+ if(clear/all<.5)return;busy=true;c.style.opacity=0;h.textContent='';
+ if(i===L.length-1){c.style.pointerEvents='none';return}
+ setTimeout(()=>{i++;h.textContent='Протри ещё раз 👆';fog()},2800)}
+c.onpointerdown=e=>{down=true;last=[e.clientX,e.clientY];wipe(e)};c.onpointermove=wipe;c.onpointerup=c.onpointercancel=check;
+fog();
+</script></body></html>
